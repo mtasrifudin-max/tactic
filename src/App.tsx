@@ -7,7 +7,6 @@ import { BdKamDashboard } from './components/dashboard/BdKamDashboard';
 import { HeadDeptDashboard } from './components/dashboard/HeadDeptDashboard';
 import { CustomerList } from './components/customer/CustomerList';
 import { Customer360 } from './components/customer/Customer360';
-import { AddCustomerModal } from './components/customer/AddCustomerModal';
 import { PipelineBoard } from './components/pipeline/PipelineBoard';
 import { DailyActivityView } from './components/activity/DailyActivityView';
 import { FollowUpView } from './components/followup/FollowUpView';
@@ -26,10 +25,8 @@ const AppContent: React.FC = () => {
   const {
     isAuthenticated,
     activeMenu,
-    setActiveMenu,
     currentUser,
     canAccessMenu,
-    openCustomer360,
     toasts,
     dismissToast,
     isAddOpportunityOpen,
@@ -103,18 +100,6 @@ const AppContent: React.FC = () => {
 
       case 'customer-list':
         return <CustomerList />;
-
-      case 'add-customer':
-        return (
-          <>
-            <CustomerList />
-            <AddCustomerModal
-              isOpen={true}
-              onClose={() => setActiveMenu('customer-list')}
-              onSuccess={(id) => openCustomer360(id)}
-            />
-          </>
-        );
 
       case 'customer-360':
         return <Customer360 />;

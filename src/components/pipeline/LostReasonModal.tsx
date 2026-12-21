@@ -24,14 +24,16 @@ export const LostReasonModal: React.FC<LostReasonModalProps> = ({
 
   if (!isOpen) return null;
 
-  const lostReasonOptions: LostReason[] = [
-    'Price',
-    'Competitor',
-    'Customer Cancelled',
-    'Service Capability',
-    'No Response',
-    'Other'
-  ];
+  const lostReasonOptions: LostReason[] = (
+    [
+      'Price',
+      'Competitor',
+      'Customer Cancelled',
+      'Service Capability',
+      'No Response',
+      'Other'
+    ] as LostReason[]
+  ).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

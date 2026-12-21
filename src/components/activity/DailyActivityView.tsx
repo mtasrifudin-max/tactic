@@ -47,18 +47,28 @@ export const DailyActivityView: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 8;
 
-  const activityTypes: ActivityType[] = [
-    'Customer Visit',
-    'Meeting',
-    'Call',
-    'Email',
-    'WhatsApp',
-    'Presentation',
-    'Follow-up',
-    'Negotiation',
-    'Internal Discussion',
-    'Other'
-  ];
+  const activityTypes: ActivityType[] = (
+    [
+      'Customer Visit',
+      'Meeting',
+      'Call',
+      'Email',
+      'WhatsApp',
+      'Presentation',
+      'Follow-up',
+      'Negotiation',
+      'Internal Discussion',
+      'Other'
+    ] as ActivityType[]
+  ).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+
+  const sortedCustomers = useMemo(() => {
+    return [...customers].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [customers]);
+
+  const sortedUsers = useMemo(() => {
+    return [...users].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [users]);
 
   // Filter activities based on 3-tier scoping
   const filteredActivities = useMemo(() => {
@@ -186,7 +196,7 @@ export const DailyActivityView: React.FC = () => {
             className="px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white text-slate-700 focus:outline-none focus:border-[#0070C0] cursor-pointer max-w-[160px]"
           >
             <option value="All">All Customers</option>
-            {customers.map(c => (
+            {sortedCustomers.map(c => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
@@ -198,7 +208,7 @@ export const DailyActivityView: React.FC = () => {
             className="px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white text-slate-700 focus:outline-none focus:border-[#0070C0] cursor-pointer"
           >
             <option value="All">All Reps</option>
-            {users.map(u => (
+            {sortedUsers.map(u => (
               <option key={u.id} value={u.id}>{u.name}</option>
             ))}
           </select>

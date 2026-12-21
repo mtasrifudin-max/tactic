@@ -31,6 +31,7 @@ export const CustomerOperationsTab: React.FC<CustomerOperationsTabProps> = ({ cu
     operationalProfiles,
     deleteOperationalProfile,
     showToast,
+    masterData,
   } = useApp();
 
   // Operational profiles belonging to this customer
@@ -253,9 +254,12 @@ export const CustomerOperationsTab: React.FC<CustomerOperationsTabProps> = ({ cu
               className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-[#0070C0]"
             >
               <option value="ALL">All Entities</option>
-              <option value="PETRA">PETRA</option>
-              <option value="PDT">PDT</option>
-              <option value="PLI">PLI</option>
+              {masterData
+                .filter(m => m.category === 'Entity' && m.isActive)
+                .sort((a, b) => a.code.localeCompare(b.code, undefined, { sensitivity: 'base' }))
+                .map(m => (
+                  <option key={m.code} value={m.code}>{m.code}</option>
+                ))}
             </select>
           </div>
         </div>

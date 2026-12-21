@@ -54,8 +54,14 @@ export const CustomerList: React.FC = () => {
 
   // Distinct industries from scoped customer data
   const industries = useMemo(() => {
-    return Array.from(new Set(scopedCustomers.map(c => c.industry))).filter(Boolean);
+    return Array.from(new Set(scopedCustomers.map(c => c.industry)))
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   }, [scopedCustomers]);
+
+  const sortedUsers = useMemo(() => {
+    return [...users].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [users]);
 
   // Format currency
   const formatIDR = (val: number) => {
@@ -277,7 +283,7 @@ export const CustomerList: React.FC = () => {
             className="px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white text-slate-700 focus:outline-none focus:border-[#0070C0] cursor-pointer"
           >
             <option value="All">All Owners</option>
-            {users.map(u => (
+            {sortedUsers.map(u => (
               <option key={u.id} value={u.id}>
                 {u.name} ({u.role.includes('BD') || u.role.includes('Development') ? 'BD' : u.role.includes('Key') ? 'KAM' : 'Admin'})
               </option>

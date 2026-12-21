@@ -131,14 +131,6 @@ export const Sidebar: React.FC = () => {
                 <Building2 className="w-4 h-4 shrink-0" />
                 {!isSidebarCollapsed && <span>Customer</span>}
               </button>
-              <button
-                onClick={() => navigateTo('add-customer')}
-                title="Add Customer"
-                className={`w-full ${navItemClass(activeMenu === 'add-customer')}`}
-              >
-                <PlusCircle className="w-4 h-4 shrink-0" />
-                {!isSidebarCollapsed && <span>Add Customer</span>}
-              </button>
             </div>
           )}
         </div>

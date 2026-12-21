@@ -222,7 +222,7 @@ export const CustomerDocumentsTab: React.FC<CustomerDocumentsTabProps> = ({ cust
   // Dynamic filter options
   const availableTypes = useMemo(() => {
     const types = Array.from(new Set(allDocuments.map(d => d.documentType).filter(Boolean)));
-    return types.sort();
+    return types.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   }, [allDocuments]);
 
   const availableYears = useMemo(() => {
@@ -470,8 +470,8 @@ export const CustomerDocumentsTab: React.FC<CustomerDocumentsTabProps> = ({ cust
               onChange={(e) => setSelectedModule(e.target.value)}
               options={[
                 { value: 'ALL', label: 'All Modules' },
-                { value: 'Customer', label: 'Customer (Legal/KYC)' },
                 { value: 'Contract', label: 'Contract' },
+                { value: 'Customer', label: 'Customer (Legal/KYC)' },
                 { value: 'Operational Profile', label: 'Operational Profile' },
                 { value: 'PICA', label: 'PICA' }
               ]}

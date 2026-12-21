@@ -16,6 +16,25 @@ interface CustomerModalProps {
   onSuccess?: (customerId: string) => void;
 }
 
+const PAYMENT_TERM_OPTIONS = [
+  '14 Days',
+  '21 Days',
+  '30 Days',
+  '45 Days',
+  '60 Days',
+  '75 Days',
+  '90 Days',
+  'None (Reguler)',
+];
+
+const normalizePaymentTerm = (term?: string): string => {
+  if (!term) return '';
+  const cleaned = term.replace(/^TOP\s+/i, '').trim();
+  if (PAYMENT_TERM_OPTIONS.includes(cleaned)) return cleaned;
+  if (PAYMENT_TERM_OPTIONS.includes(term)) return term;
+  return '';
+};
+
 export const CustomerModal: React.FC<CustomerModalProps> = ({
   isOpen,
   onClose,
@@ -56,12 +75,10 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   const [country, setCountry] = useState('Indonesia');
 
   // Commercial Information
-  const [currentService, setCurrentService] = useState('');
-  const [potentialService, setPotentialService] = useState('');
   const [potentialRevenue, setPotentialRevenue] = useState<number>(1000000000);
   const [estimatedVolume, setEstimatedVolume] = useState('');
   const [competitor, setCompetitor] = useState('');
-  const [paymentTerm, setPaymentTerm] = useState('TOP 30 Days');
+  const [paymentTerm, setPaymentTerm] = useState('');
   const [status, setStatus] = useState<CustomerStatus>('Prospect');
 
   // Operating Entities (Pancaran Group)
@@ -93,12 +110,10 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       setCity(customerToEdit.city || '');
       setProvince(customerToEdit.province || 'Jawa Barat');
       setCountry(customerToEdit.country || 'Indonesia');
-      setCurrentService(customerToEdit.currentService || '');
-      setPotentialService(customerToEdit.potentialService || '');
       setPotentialRevenue(customerToEdit.potentialRevenue || 0);
       setEstimatedVolume(customerToEdit.estimatedVolume || '');
       setCompetitor(customerToEdit.competitor || '');
-      setPaymentTerm(customerToEdit.paymentTerm || 'TOP 30 Days');
+      setPaymentTerm(normalizePaymentTerm(customerToEdit.paymentTerm));
       setStatus(customerToEdit.status || 'Prospect');
       setOperatingEntities(customerToEdit.operatingEntities && customerToEdit.operatingEntities.length > 0 ? customerToEdit.operatingEntities : ['PETRA', 'PDT', 'PLI']);
       setOwnerId(customerToEdit.ownerId || currentUser.id);
@@ -117,12 +132,10 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       setCity('');
       setProvince('Jawa Barat');
       setCountry('Indonesia');
-      setCurrentService('');
-      setPotentialService('');
       setPotentialRevenue(1000000000);
       setEstimatedVolume('');
       setCompetitor('');
-      setPaymentTerm('TOP 30 Days');
+      setPaymentTerm('');
       setStatus('Prospect');
       setOperatingEntities(['PETRA', 'PDT', 'PLI']);
       setOwnerId(currentUser.id);
@@ -132,9 +145,17 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 
   if (!isOpen) return null;
 
-  const industries = masterData.filter(m => m.category === 'Industry' && m.isActive).map(m => m.name);
-  const segments = masterData.filter(m => m.category === 'Business Segment' && m.isActive).map(m => m.name);
-  const eligibleOwners = users.filter(u => u.status === 'Active' && (u.role === 'Business Development' || u.role === 'Key Account Management' || u.role === 'Super Admin'));
+  const industries = masterData
+    .filter(m => m.category === 'Industry' && m.isActive)
+    .map(m => m.name)
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  const segments = masterData
+    .filter(m => m.category === 'Business Segment' && m.isActive)
+    .map(m => m.name)
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  const eligibleOwners = users
+    .filter(u => u.status === 'Active' && (u.role === 'Business Development' || u.role === 'Key Account Management' || u.role === 'Super Admin'))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
 
   // Live duplicate check when typing key fields
   const handleCheckDuplicates = () => {
@@ -169,6 +190,11 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 
     if (!name.trim()) {
       showToast('Please enter Customer Name', 'warning');
+      return;
+    }
+
+    if (!paymentTerm.trim()) {
+      showToast('Please select Payment Term', 'warning');
       return;
     }
 
@@ -210,8 +236,6 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         ownerName: assignedOwner.name,
         ownerRole: assignedOwner.role,
         potentialRevenue: Number(potentialRevenue) || 0,
-        currentService,
-        potentialService,
         estimatedVolume,
         competitor,
         paymentTerm,
@@ -242,8 +266,6 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         ownerName: assignedOwner.name,
         ownerRole: assignedOwner.role,
         potentialRevenue: Number(potentialRevenue) || 0,
-        currentService,
-        potentialService,
         estimatedVolume,
         competitor,
         paymentTerm,
@@ -472,20 +494,6 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <Input
-                label="Current Service (if any)"
-                value={currentService}
-                onChange={(e) => setCurrentService(e.target.value)}
-                placeholder="e.g. FTL Wingbox, Cross-docking"
-              />
-
-              <Input
-                label="Potential Logistics Service"
-                value={potentialService}
-                onChange={(e) => setPotentialService(e.target.value)}
-                placeholder="e.g. Dedicated Fleet, Cold Storage DC"
-              />
-
-              <Input
                 label="Estimated Potential Revenue (IDR)"
                 type="number"
                 value={potentialRevenue}
@@ -507,12 +515,17 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                 placeholder="e.g. PT Puninar, PT Ceva Logistics"
               />
 
-              <Input
-                label="Payment Term"
+              <Select
+                label="Payment Term *"
+                required
                 value={paymentTerm}
                 onChange={(e) => setPaymentTerm(e.target.value)}
-                placeholder="e.g. TOP 30 Days, TOP 45 Days"
-              />
+              >
+                <option value="">-- Select Payment Term --</option>
+                {PAYMENT_TERM_OPTIONS.map(term => (
+                  <option key={term} value={term}>{term}</option>
+                ))}
+              </Select>
 
               <Select
                 label="Status *"
@@ -536,8 +549,10 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               Select which operating entities in Pancaran Group service or have commercial relations with this customer.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {(Object.keys(entitiesMap) as EntityId[]).map(eId => {
-                const ent = entitiesMap[eId];
+              {(Object.keys(entitiesMap) as EntityId[])
+                .sort((a, b) => (entitiesMap[a]?.code || a).localeCompare(entitiesMap[b]?.code || b, undefined, { sensitivity: 'base' }))
+                .map(eId => {
+                  const ent = entitiesMap[eId];
                 const isChecked = operatingEntities.includes(eId);
                 return (
                   <label

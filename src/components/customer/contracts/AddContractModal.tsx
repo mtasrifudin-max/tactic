@@ -140,8 +140,17 @@ export const AddContractModal: React.FC<AddContractModalProps> = ({
 
       setEffectiveDate(today);
       setExpiryDate(nextYear.toISOString().split('T')[0]);
-      setTop(customer.paymentTerm || 'TOP 30 Days');
-      setCustomTop('');
+      const rawTop = customer.paymentTerm || 'TOP 30 Days';
+      const normalizedTop = ['14 Days', '30 Days', '45 Days', '60 Days', '90 Days'].includes(rawTop)
+        ? `TOP ${rawTop}`
+        : rawTop;
+      if (['TOP 14 Days', 'TOP 30 Days', 'TOP 45 Days', 'TOP 60 Days', 'TOP 90 Days', 'Cash On Delivery (COD)'].includes(normalizedTop)) {
+        setTop(normalizedTop);
+        setCustomTop('');
+      } else {
+        setTop('Custom');
+        setCustomTop(rawTop);
+      }
       setContractPic(customer.ownerName || currentUser.name || '');
       setPicPhone(customer.phone || '+62 812 ');
       setPicEmail('');
@@ -364,6 +373,7 @@ export const AddContractModal: React.FC<AddContractModalProps> = ({
                 onChange={(e) => setEntity(e.target.value as EntityId)}
                 options={masterData
                   .filter(m => m.category === 'Entity' && m.isActive)
+                  .sort((a, b) => a.code.localeCompare(b.code, undefined, { sensitivity: 'base' }))
                   .map(m => ({
                     value: m.code,
                     label: `${m.code} - ${m.name}`
@@ -424,10 +434,12 @@ export const AddContractModal: React.FC<AddContractModalProps> = ({
                   onChange={(e) => setParentContractId(e.target.value)}
                   options={[
                     { value: '', label: '-- Select Parent Contract --' },
-                    ...potentialParents.map(c => ({
-                      value: c.id,
-                      label: `${c.documentNumber} - ${c.contractTitle} (${c.contractType})`,
-                    })),
+                    ...[...potentialParents]
+                      .sort((a, b) => a.documentNumber.localeCompare(b.documentNumber, undefined, { sensitivity: 'base' }))
+                      .map(c => ({
+                        value: c.id,
+                        label: `${c.documentNumber} - ${c.contractTitle} (${c.contractType})`,
+                      })),
                   ]}
                 />
                 <p className="text-[10px] text-slate-500 mt-1">

@@ -368,11 +368,13 @@ export const MasterDataView: React.FC = () => {
                   className="w-full text-xs text-[#172B4D] bg-white border border-slate-200 rounded-lg px-3 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0070C0]/20 focus:border-[#0070C0]"
                 >
                   <option value="">-- Pilih Approver / Head of Dept --</option>
-                  {users.map(u => (
-                    <option key={u.id} value={u.id}>
-                      {u.name} — {u.position} ({u.role})
-                    </option>
-                  ))}
+                  {[...users]
+                    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+                    .map(u => (
+                      <option key={u.id} value={u.id}>
+                        {u.name} — {u.position} ({u.role})
+                      </option>
+                    ))}
                 </select>
                 <p className="text-[11px] text-slate-400 mt-1">
                   Pimpinan yang berhak memverifikasi dan menyetujui tiket untuk departemen ini.
@@ -445,11 +447,13 @@ export const MasterDataView: React.FC = () => {
                   className="w-full text-xs text-[#172B4D] bg-white border border-slate-200 rounded-lg px-3 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0070C0]/20 focus:border-[#0070C0]"
                 >
                   <option value="">-- Pilih Approver / Head of Dept --</option>
-                  {users.map(u => (
-                    <option key={u.id} value={u.id}>
-                      {u.name} — {u.position} ({u.role})
-                    </option>
-                  ))}
+                  {[...users]
+                    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+                    .map(u => (
+                      <option key={u.id} value={u.id}>
+                        {u.name} — {u.position} ({u.role})
+                      </option>
+                    ))}
                 </select>
                 <p className="text-[11px] text-slate-400 mt-1">
                   Pimpinan yang berhak memverifikasi dan menyetujui tiket untuk departemen ini.

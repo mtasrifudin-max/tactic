@@ -125,7 +125,19 @@ export const CustomerDataControlView: React.FC = () => {
   }, [customers]);
 
   // Active reps for ownership transfer
-  const activeReps = users.filter(u => u.status === 'Active');
+  const activeReps = useMemo(() => {
+    return users
+      .filter(u => u.status === 'Active')
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [users]);
+
+  const sortedUsers = useMemo(() => {
+    return [...users].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [users]);
+
+  const sortedCustomers = useMemo(() => {
+    return [...customers].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [customers]);
 
   const handleOpenTransfer = (c: Customer) => {
     setTransferCustomer(c);
@@ -296,7 +308,7 @@ export const CustomerDataControlView: React.FC = () => {
                 className="px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white text-slate-700 focus:outline-none focus:border-[#0070C0] cursor-pointer max-w-[150px]"
               >
                 <option value="All">All Commercial Owners</option>
-                {users.map(u => (
+                {sortedUsers.map(u => (
                   <option key={u.id} value={u.id}>{u.name}</option>
                 ))}
               </select>
@@ -538,7 +550,7 @@ export const CustomerDataControlView: React.FC = () => {
                   onChange={(e) => setPrimaryId(e.target.value)}
                   className="w-full p-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-[#0070C0]"
                 >
-                  {customers.map(c => (
+                  {sortedCustomers.map(c => (
                     <option key={c.id} value={c.id}>
                       {c.name} ({c.code} · {c.ownerName})
                     </option>
@@ -572,7 +584,7 @@ export const CustomerDataControlView: React.FC = () => {
                   onChange={(e) => setDuplicateId(e.target.value)}
                   className="w-full p-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-rose-400"
                 >
-                  {customers.map(c => (
+                  {sortedCustomers.map(c => (
                     <option key={c.id} value={c.id}>
                       {c.name} ({c.code} · {c.ownerName})
                     </option>

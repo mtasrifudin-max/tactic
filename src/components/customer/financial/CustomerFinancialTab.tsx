@@ -110,7 +110,7 @@ export const CustomerFinancialTab: React.FC<CustomerFinancialTabProps> = ({ cust
   const availableSegments = useMemo(() => {
     const list = allCustomerFinancials.map(r => r.segment.trim()).filter(Boolean);
     if (customer.businessSegment) list.push(customer.businessSegment.trim());
-    return Array.from(new Set(list));
+    return Array.from(new Set(list)).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   }, [allCustomerFinancials, customer.businessSegment]);
 
   const availableProjects = useMemo(() => {
@@ -119,7 +119,7 @@ export const CustomerFinancialTab: React.FC<CustomerFinancialTabProps> = ({ cust
       .filter(p => p.customerId === customer.id)
       .map(p => p.projectLocation.trim())
       .filter(Boolean);
-    return Array.from(new Set([...fromFinancials, ...fromOps]));
+    return Array.from(new Set([...fromFinancials, ...fromOps])).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   }, [allCustomerFinancials, operationalProfiles, customer.id]);
 
   // Filters State (Defaults: Current Year, All Segment, All Entity)
@@ -421,6 +421,7 @@ export const CustomerFinancialTab: React.FC<CustomerFinancialTabProps> = ({ cust
                 { value: 'ALL', label: 'All Entities' },
                 ...masterData
                   .filter(m => m.category === 'Entity' && m.isActive)
+                  .sort((a, b) => a.code.localeCompare(b.code, undefined, { sensitivity: 'base' }))
                   .map(m => ({ value: m.code, label: m.code }))
               ]}
             />

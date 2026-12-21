@@ -227,6 +227,7 @@ export const AddOperationalProfileModal: React.FC<AddOperationalProfileModalProp
                 >
                   {masterData
                     .filter(m => m.category === 'Entity' && m.isActive)
+                    .sort((a, b) => a.code.localeCompare(b.code, undefined, { sensitivity: 'base' }))
                     .map(m => (
                       <option key={m.code} value={m.code}>
                         {m.code} — {m.name}

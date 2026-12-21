@@ -70,8 +70,14 @@ export const PipelineBoard: React.FC = () => {
 
   // Distinct Services from scoped opportunities
   const distinctServices = useMemo(() => {
-    return Array.from(new Set(scopedOpportunities.map(o => o.service))).filter(Boolean);
+    return Array.from(new Set(scopedOpportunities.map(o => o.service)))
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   }, [scopedOpportunities]);
+
+  const sortedUsers = useMemo(() => {
+    return [...users].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [users]);
 
   // Filtered Opportunities based on 3-tier scoping
   const filteredOpportunities = useMemo(() => {
@@ -216,7 +222,7 @@ export const PipelineBoard: React.FC = () => {
             className="px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white text-slate-700 focus:outline-none focus:border-[#0070C0] cursor-pointer"
           >
             <option value="All">All Commercial Reps</option>
-            {users.map(u => (
+            {sortedUsers.map(u => (
               <option key={u.id} value={u.id}>
                 {u.name} ({u.role.includes('Key') ? 'KAM' : u.role.includes('Development') ? 'BD' : 'Admin'})
               </option>

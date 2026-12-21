@@ -91,11 +91,28 @@ export const PicaListView: React.FC = () => {
 
   const availableDepartments = useMemo(() => {
     const fromMaster = masterData.filter(m => m.category === 'Department' && m.isActive).map(m => m.name);
-    if (currentUser.role === 'Head of Department') {
-      return managedDepartments.length > 0 ? managedDepartments : fromMaster;
-    }
-    return fromMaster;
+    const list = currentUser.role === 'Head of Department'
+      ? (managedDepartments.length > 0 ? managedDepartments : fromMaster)
+      : fromMaster;
+    return [...list].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   }, [masterData, managedDepartments, currentUser.role]);
+
+  const filterCustomers = useMemo(() => {
+    const map = new Map<string, string>();
+    customers.forEach(c => map.set(c.id, c.name));
+    scopedPicas.forEach(p => {
+      if (p.customerId && !map.has(p.customerId)) {
+        map.set(p.customerId, p.customerName);
+      }
+    });
+    return Array.from(map.entries())
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [customers, scopedPicas]);
+
+  const sortedUsers = useMemo(() => {
+    return [...users].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [users]);
 
   // Filtered PICAs based on 3-tier scoping
   const filteredPicas = useMemo(() => {
@@ -343,7 +360,7 @@ export const PicaListView: React.FC = () => {
             className="px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white text-slate-700 focus:outline-none focus:border-[#0070C0] cursor-pointer max-w-[160px]"
           >
             <option value="All">All Customers</option>
-            {customers.map(c => (
+            {filterCustomers.map(c => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
@@ -367,7 +384,7 @@ export const PicaListView: React.FC = () => {
             className="px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white text-slate-700 focus:outline-none focus:border-[#0070C0] cursor-pointer max-w-[140px]"
           >
             <option value="All">All PICs</option>
-            {users.map(u => (
+            {sortedUsers.map(u => (
               <option key={u.id} value={u.id}>{u.name}</option>
             ))}
           </select>

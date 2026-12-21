@@ -38,17 +38,21 @@ export const CreatePicaModal: React.FC<CreatePicaModalProps> = ({
   // Directly derive all operating entities from Master Data Entity dictionary
   const masterEntities = useMemo(() => {
     const items = masterData.filter(m => m.category === 'Entity' && m.isActive);
-    if (items.length > 0) {
-      return items.map(m => ({
-        id: m.code as EntityId,
-        code: m.code,
-        name: m.code,
-        fullName: m.name,
-        description: m.description || ''
-      }));
-    }
-    return Object.values(entitiesMap);
+    const list = items.length > 0
+      ? items.map(m => ({
+          id: m.code as EntityId,
+          code: m.code,
+          name: m.code,
+          fullName: m.name,
+          description: m.description || ''
+        }))
+      : Object.values(entitiesMap);
+    return [...list].sort((a, b) => a.code.localeCompare(b.code, undefined, { sensitivity: 'base' }));
   }, [masterData, entitiesMap]);
+
+  const sortedCustomers = useMemo(() => {
+    return [...customers].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [customers]);
 
   const [entity, setEntity] = useState<EntityId>('PDT');
   const [customerId, setCustomerId] = useState('');
@@ -90,9 +94,15 @@ export const CreatePicaModal: React.FC<CreatePicaModalProps> = ({
 
   if (!isOpen) return null;
 
-  const eligibleOpps = opportunities.filter(o => o.customerId === customerId);
-  const eligibleActs = activities.filter(a => a.customerId === customerId);
-  const activeUsers = users.filter(u => u.status === 'Active');
+  const eligibleOpps = opportunities
+    .filter(o => o.customerId === customerId)
+    .sort((a, b) => a.opportunityName.localeCompare(b.opportunityName, undefined, { sensitivity: 'base' }));
+  const eligibleActs = activities
+    .filter(a => a.customerId === customerId)
+    .sort((a, b) => a.subject.localeCompare(b.subject, undefined, { sensitivity: 'base' }));
+  const activeUsers = users
+    .filter(u => u.status === 'Active')
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -202,7 +212,7 @@ export const CreatePicaModal: React.FC<CreatePicaModalProps> = ({
                 setSourceActId('');
               }}
             >
-              {customers.map(c => (
+              {sortedCustomers.map(c => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.code})
                 </option>

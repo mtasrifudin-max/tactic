@@ -84,7 +84,7 @@ export const UserManagementView: React.FC = () => {
         allDepts.push({ value: d, label: d });
       }
     });
-    return allDepts;
+    return allDepts.sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
   }, [masterData, users]);
 
   // Position Title options from Master Data + existing users
@@ -100,7 +100,7 @@ export const UserManagementView: React.FC = () => {
         allPositions.push({ value: p, label: p });
       }
     });
-    return allPositions;
+    return allPositions.sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
   }, [masterData, users]);
 
   // Inline Add Handlers that save directly to Master Data
@@ -304,10 +304,10 @@ export const UserManagementView: React.FC = () => {
             className="px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white text-slate-700 focus:outline-none focus:border-[#0070C0] cursor-pointer"
           >
             <option value="All">All Roles</option>
-            <option value="Super Admin">Super Admin</option>
-            <option value="Head of Department">Head of Department</option>
             <option value="Business Development">Business Development</option>
+            <option value="Head of Department">Head of Department</option>
             <option value="Key Account Management">Key Account Management</option>
+            <option value="Super Admin">Super Admin</option>
           </select>
 
           <span className="font-semibold text-slate-500 ml-2">Status:</span>
@@ -481,8 +481,8 @@ export const UserManagementView: React.FC = () => {
               onChange={(e) => setRole(e.target.value as UserRole)}
             >
               <option value="Business Development">Business Development (New Business Hunting)</option>
-              <option value="Key Account Management">Key Account Management (Existing Account Farming)</option>
               <option value="Head of Department">Head of Department (Control & Verification)</option>
+              <option value="Key Account Management">Key Account Management (Existing Account Farming)</option>
               <option value="Super Admin">Super Admin (System Administration)</option>
             </Select>
 
@@ -492,8 +492,10 @@ export const UserManagementView: React.FC = () => {
                 Operating Entity Assignment * (Can handle 1 or more entities)
               </label>
               <div className="grid grid-cols-3 gap-2">
-                {(Object.keys(entitiesMap) as EntityId[]).map(eid => {
-                  const ent = entitiesMap[eid];
+                {(Object.keys(entitiesMap) as EntityId[])
+                  .sort((a, b) => (entitiesMap[a]?.code || a).localeCompare(entitiesMap[b]?.code || b, undefined, { sensitivity: 'base' }))
+                  .map(eid => {
+                    const ent = entitiesMap[eid];
                   const isChecked = assignedEntities.includes(eid);
                   return (
                     <label
@@ -598,8 +600,8 @@ export const UserManagementView: React.FC = () => {
               onChange={(e) => setEditRole(e.target.value as UserRole)}
             >
               <option value="Business Development">Business Development</option>
-              <option value="Key Account Management">Key Account Management</option>
               <option value="Head of Department">Head of Department</option>
+              <option value="Key Account Management">Key Account Management</option>
               <option value="Super Admin">Super Admin</option>
             </Select>
 
@@ -609,8 +611,10 @@ export const UserManagementView: React.FC = () => {
                 Operating Entity Assignment * (Can handle 1 or more entities)
               </label>
               <div className="grid grid-cols-3 gap-2">
-                {(Object.keys(entitiesMap) as EntityId[]).map(eid => {
-                  const ent = entitiesMap[eid];
+                {(Object.keys(entitiesMap) as EntityId[])
+                  .sort((a, b) => (entitiesMap[a]?.code || a).localeCompare(entitiesMap[b]?.code || b, undefined, { sensitivity: 'base' }))
+                  .map(eid => {
+                    const ent = entitiesMap[eid];
                   const isChecked = editAssignedEntities.includes(eid);
                   return (
                     <label

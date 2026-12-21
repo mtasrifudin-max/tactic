@@ -46,7 +46,6 @@ import {
 export type NavigationMenu = 
   | 'dashboard'
   | 'customer-list'
-  | 'add-customer'
   | 'customer-360'
   | 'pipeline'
   | 'activity'
@@ -260,6 +259,42 @@ if (typeof window !== 'undefined') {
       // ignore
     }
   }
+
+  // Seed Pipeline & PICA dummy data once if currently empty
+  const SEED_PIPELINE_PICA_KEY = 'cms_seed_pipeline_pica_v1';
+  if (localStorage.getItem(SEED_PIPELINE_PICA_KEY) !== 'true') {
+    try {
+      const existingOpps = localStorage.getItem('cms_opportunities');
+      if (!existingOpps || existingOpps === '[]') {
+        localStorage.removeItem('cms_opportunities');
+      }
+      const existingPicas = localStorage.getItem('cms_picas');
+      if (!existingPicas || existingPicas === '[]') {
+        localStorage.removeItem('cms_picas');
+      }
+      localStorage.setItem(SEED_PIPELINE_PICA_KEY, 'true');
+    } catch {
+      // ignore
+    }
+  }
+
+  // Seed Customer & Contact dummy data once if currently empty
+  const SEED_CUSTOMERS_KEY = 'cms_seed_customers_v1';
+  if (localStorage.getItem(SEED_CUSTOMERS_KEY) !== 'true') {
+    try {
+      const existingCustomers = localStorage.getItem('cms_customers');
+      if (!existingCustomers || existingCustomers === '[]') {
+        localStorage.removeItem('cms_customers');
+      }
+      const existingContacts = localStorage.getItem('cms_contacts');
+      if (!existingContacts || existingContacts === '[]') {
+        localStorage.removeItem('cms_contacts');
+      }
+      localStorage.setItem(SEED_CUSTOMERS_KEY, 'true');
+    } catch {
+      // ignore
+    }
+  }
 }
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -333,7 +368,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const availableEntities: EntityInfo[] = useMemo(() => {
     const codes = Object.keys(entitiesMap) as EntityId[];
-    return codes.map(code => entitiesMap[code]).filter(Boolean);
+    return codes
+      .map(code => entitiesMap[code])
+      .filter(Boolean)
+      .sort((a, b) => a.code.localeCompare(b.code, undefined, { sensitivity: 'base' }));
   }, [entitiesMap]);
 
   // If active selectedEntity is not in master entities, reset to 'ALL'

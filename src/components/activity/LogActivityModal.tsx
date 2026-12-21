@@ -38,17 +38,25 @@ export const LogActivityModal: React.FC<LogActivityModalProps> = ({
   // Directly derive all operating entities from Master Data Entity dictionary
   const masterEntities = useMemo(() => {
     const items = masterData.filter(m => m.category === 'Entity' && m.isActive);
-    if (items.length > 0) {
-      return items.map(m => ({
-        id: m.code as EntityId,
-        code: m.code,
-        name: m.code,
-        fullName: m.name,
-        description: m.description || ''
-      }));
-    }
-    return Object.values(entitiesMap);
+    const list = items.length > 0
+      ? items.map(m => ({
+          id: m.code as EntityId,
+          code: m.code,
+          name: m.code,
+          fullName: m.name,
+          description: m.description || ''
+        }))
+      : Object.values(entitiesMap);
+    return [...list].sort((a, b) => a.code.localeCompare(b.code, undefined, { sensitivity: 'base' }));
   }, [masterData, entitiesMap]);
+
+  const sortedCustomers = useMemo(() => {
+    return [...customers].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [customers]);
+
+  const sortedUsers = useMemo(() => {
+    return [...users].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [users]);
 
   const [entity, setEntity] = useState<EntityId>('PDT');
   const [date, setDate] = useState('2026-10-05');
@@ -65,18 +73,20 @@ export const LogActivityModal: React.FC<LogActivityModalProps> = ({
   const [attachment, setAttachment] = useState('');
   const [userId, setUserId] = useState(currentUser.id);
 
-  const activityTypes: ActivityType[] = [
-    'Customer Visit',
-    'Meeting',
-    'Call',
-    'Email',
-    'WhatsApp',
-    'Presentation',
-    'Follow-up',
-    'Negotiation',
-    'Internal Discussion',
-    'Other'
-  ];
+  const activityTypes: ActivityType[] = (
+    [
+      'Customer Visit',
+      'Meeting',
+      'Call',
+      'Email',
+      'WhatsApp',
+      'Presentation',
+      'Follow-up',
+      'Negotiation',
+      'Internal Discussion',
+      'Other'
+    ] as ActivityType[]
+  ).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 
   // Sync preselected values on open
   useEffect(() => {
@@ -125,7 +135,9 @@ export const LogActivityModal: React.FC<LogActivityModalProps> = ({
   if (!isOpen) return null;
 
   // Filter opportunities belonging to the selected customer
-  const eligibleOpps = opportunities.filter(o => o.customerId === customerId);
+  const eligibleOpps = opportunities
+    .filter(o => o.customerId === customerId)
+    .sort((a, b) => a.opportunityName.localeCompare(b.opportunityName, undefined, { sensitivity: 'base' }));
 
   const canChangeUser = currentUser.role === 'Super Admin' || currentUser.role === 'Head of Department';
 
@@ -250,7 +262,7 @@ export const LogActivityModal: React.FC<LogActivityModalProps> = ({
               setOpportunityId(''); // reset opp on cust change
             }}
           >
-            {customers.map(c => (
+            {sortedCustomers.map(c => (
               <option key={c.id} value={c.id}>
                 {c.name} ({c.code})
               </option>
@@ -285,7 +297,7 @@ export const LogActivityModal: React.FC<LogActivityModalProps> = ({
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
           >
-            {users.map(u => (
+            {sortedUsers.map(u => (
               <option key={u.id} value={u.id}>
                 {u.name} ({u.role})
               </option>

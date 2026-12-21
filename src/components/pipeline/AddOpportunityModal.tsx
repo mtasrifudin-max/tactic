@@ -40,17 +40,21 @@ export const AddOpportunityModal: React.FC<AddOpportunityModalProps> = ({
   // Directly derive all operating entities from Master Data Entity dictionary
   const masterEntities = useMemo(() => {
     const items = masterData.filter(m => m.category === 'Entity' && m.isActive);
-    if (items.length > 0) {
-      return items.map(m => ({
-        id: m.code as EntityId,
-        code: m.code,
-        name: m.code,
-        fullName: m.name,
-        description: m.description || ''
-      }));
-    }
-    return Object.values(entitiesMap);
+    const list = items.length > 0
+      ? items.map(m => ({
+          id: m.code as EntityId,
+          code: m.code,
+          name: m.code,
+          fullName: m.name,
+          description: m.description || ''
+        }))
+      : Object.values(entitiesMap);
+    return [...list].sort((a, b) => a.code.localeCompare(b.code, undefined, { sensitivity: 'base' }));
   }, [masterData, entitiesMap]);
+
+  const sortedCustomers = useMemo(() => {
+    return [...customers].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }, [customers]);
 
   // Form fields
   const [entity, setEntity] = useState<EntityId>('PDT');
@@ -124,9 +128,9 @@ export const AddOpportunityModal: React.FC<AddOpportunityModalProps> = ({
 
   if (!isOpen) return null;
 
-  const eligibleOwners = users.filter(
-    u => u.status === 'Active' && (u.role === 'Business Development' || u.role === 'Key Account Management' || u.role === 'Super Admin')
-  );
+  const eligibleOwners = users
+    .filter(u => u.status === 'Active' && (u.role === 'Business Development' || u.role === 'Key Account Management' || u.role === 'Super Admin'))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
 
   const stageOptions: OpportunityStage[] = [
     'Qualification',
@@ -145,16 +149,18 @@ export const AddOpportunityModal: React.FC<AddOpportunityModalProps> = ({
     'Multimodal Transport (Road & Rail)',
     'Cross-Docking & Distribution',
     'Ocean Freight / Domestic Feeder'
-  ];
+  ].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 
-  const lostReasonOptions: LostReason[] = [
-    'Price',
-    'Competitor',
-    'Customer Cancelled',
-    'Service Capability',
-    'No Response',
-    'Other'
-  ];
+  const lostReasonOptions: LostReason[] = (
+    [
+      'Price',
+      'Competitor',
+      'Customer Cancelled',
+      'Service Capability',
+      'No Response',
+      'Other'
+    ] as LostReason[]
+  ).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 
   // Auto-sync probability default when stage changes if user hasn't overridden
   const handleStageSelect = (newStage: OpportunityStage) => {
@@ -176,7 +182,10 @@ export const AddOpportunityModal: React.FC<AddOpportunityModalProps> = ({
       return;
     }
 
-    const selectedCust = customers.find(c => c.id === customerId) || customers[0];
+    const selectedCust = customers.find(c => c.id === customerId)
+      || (isEditMode && opportunityToEdit
+        ? { id: opportunityToEdit.customerId, name: opportunityToEdit.customerName }
+        : customers[0]);
     if (!selectedCust) {
       showToast('Please select a Customer', 'warning');
       return;
@@ -276,7 +285,12 @@ export const AddOpportunityModal: React.FC<AddOpportunityModalProps> = ({
             value={customerId}
             onChange={(e) => setCustomerId(e.target.value)}
           >
-            {customers.map(c => (
+            {isEditMode && opportunityToEdit && !customers.some(c => c.id === opportunityToEdit.customerId) && (
+              <option value={opportunityToEdit.customerId}>
+                {opportunityToEdit.customerName}
+              </option>
+            )}
+            {sortedCustomers.map(c => (
               <option key={c.id} value={c.id}>
                 {c.name} ({c.code})
               </option>

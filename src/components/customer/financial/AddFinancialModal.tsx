@@ -41,11 +41,11 @@ const MONTH_OPTIONS = [
 ];
 
 const DATA_SOURCES = [
+  'Contract Rate Sheet',
+  'Excel Commercial Upload',
   'Manual Commercial Entry',
   'SAP ERP Sync',
-  'TMS Billing Import',
-  'Excel Commercial Upload',
-  'Contract Rate Sheet'
+  'TMS Billing Import'
 ];
 
 export const AddFinancialModal: React.FC<AddFinancialModalProps> = ({
@@ -303,6 +303,7 @@ export const AddFinancialModal: React.FC<AddFinancialModalProps> = ({
                 onChange={(e) => setEntity(e.target.value as EntityId)}
                 options={masterData
                   .filter(m => m.category === 'Entity' && m.isActive)
+                  .sort((a, b) => a.code.localeCompare(b.code, undefined, { sensitivity: 'base' }))
                   .map(m => ({
                     value: m.code,
                     label: `${m.code} - ${m.name}`
